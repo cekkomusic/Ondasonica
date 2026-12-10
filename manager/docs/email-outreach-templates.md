@@ -1,6 +1,6 @@
 ---
 titolo: Bozze email di presentazione — stagione 2027
-aggiornato: 2026-10-21
+aggiornato: 2026-12-10
 ---
 
 # Bozze email per contattare i lead — stagione 2027
@@ -22,7 +22,7 @@ siamo gli Ondasonica, una band tributo ai Subsonica con base a Torino.
 Vorremmo presentarvi il nostro progetto e valutare una possibile collaborazione con la vostra agenzia per concerti in locali, festival ed eventi.
 
 A questo link trovate video, social e tutte le informazioni sulla band:
-https://compact-salmon-6iiibnaj.edgeone.dev/
+https://ondasonica.it
 
 Con chi possiamo confrontarci per proporre il nostro spettacolo ed eventualmente entrare a far parte del vostro roster artistico?
 
