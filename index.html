@@ -242,8 +242,9 @@ body.locked { overflow: hidden; }
   .mosaic { columns: 2 150px; column-gap: 8px; }
   .shot { margin-bottom: 8px; border-radius: 4px; }
   .shot .cap { display: none; }
-  .vcard { height: auto; width: min(86vw, 440px); max-width: none; }
-  .vcard.v { width: min(62vw, 300px); }
+  .reel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; overflow: visible; scroll-snap-type: none; grid-auto-flow: dense; padding-bottom: 0; }
+  .vcard { height: auto; width: 100%; max-width: none; grid-column: 1 / -1; }
+  .vcard.v { grid-column: auto; }
   .play { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
   .reel-nav { display: none; }
   .lb-btn { width: 44px; height: 44px; }
@@ -263,7 +264,8 @@ body.locked { overflow: hidden; }
   .mcta { display: flex; position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 45; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); opacity: 0; transform: translateY(24px); pointer-events: none; transition: opacity .35s, transform .35s; }
   .mcta.show { opacity: 1; transform: none; pointer-events: auto; }
   .menu-open .mcta { opacity: 0; pointer-events: none; }
-  .footer { padding-bottom: 96px; }
+  .footer { padding-bottom: 96px; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .footer a { font-size: 16px; color: var(--fg); overflow-wrap: anywhere; }
 }
 </style>
 </head>
