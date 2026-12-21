@@ -1,7 +1,15 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDocument } from "../lib/hooks";
-import { DISPOSITIVI, etichetta, nuovoId, predefiniti, salvaCollegamenti, type Capo, type Collegamenti as Dati } from "../lib/collegamenti";
+import {
+  DISPOSITIVI,
+  etichetta,
+  nuovoId,
+  predefiniti,
+  salvaCollegamenti,
+  type Capo,
+  type Collegamenti as Dati,
+} from "../lib/collegamenti";
 import { SchemaCollegamenti } from "../components/SchemaCollegamenti";
 import { SyncedField } from "../components/SyncedField";
 import { useSave } from "../components/Toast";
@@ -15,15 +23,24 @@ export default function Collegamenti() {
   const [zoom, setZoom] = useState(0.6);
 
   const dati: Dati = useMemo(() => {
-    if (doc.data?.cavi) return { cavi: doc.data.cavi, canali: doc.data.canali ?? {} };
+    if (doc.data?.cavi)
+      return { cavi: doc.data.cavi, canali: doc.data.canali ?? {} };
     return predefiniti();
   }, [doc.data]);
 
   if (doc.loading) return <Loading />;
   if (doc.error) return <ErrorBox msg={doc.error} />;
 
-  const salvaCavi = (cavi: Dati["cavi"], msg = "Collegamenti salvati") => save(salvaCollegamenti({ cavi, canali: dati.canali }), msg);
-  const salvaCanale = (chiave: string, nome: string) => save(salvaCollegamenti({ cavi: dati.cavi, canali: { ...dati.canali, [chiave]: nome } }), "Canale rinominato");
+  const salvaCavi = (cavi: Dati["cavi"], msg = "Collegamenti salvati") =>
+    save(salvaCollegamenti({ cavi, canali: dati.canali }), msg);
+  const salvaCanale = (chiave: string, nome: string) =>
+    save(
+      salvaCollegamenti({
+        cavi: dati.cavi,
+        canali: { ...dati.canali, [chiave]: nome },
+      }),
+      "Canale rinominato",
+    );
 
   const tocca = (c: Capo, lato: "in" | "out") => {
     if (lato === "out") {
@@ -33,19 +50,42 @@ export default function Collegamenti() {
     }
     if (!sel) {
       // ingresso toccato senza uscita selezionata: evidenzia il cavo che arriva lì
-      const esistente = dati.cavi.find((x) => x.a.dev === c.dev && x.a.porta === c.porta);
+      const esistente = dati.cavi.find(
+        (x) => x.a.dev === c.dev && x.a.porta === c.porta,
+      );
       setAttivo(esistente?.id ?? null);
       return;
     }
     if (sel.dev === c.dev) return setSel(null);
-    const occupato = dati.cavi.find((x) => x.a.dev === c.dev && x.a.porta === c.porta);
-    if (occupato && !confirm(`Questo ingresso è già collegato (${occupato.nome || etichetta(occupato.da, dati.canali)}). Sostituire il cavo?`)) return;
+    const occupato = dati.cavi.find(
+      (x) => x.a.dev === c.dev && x.a.porta === c.porta,
+    );
+    if (
+      occupato &&
+      !confirm(
+        `Questo ingresso è già collegato (${occupato.nome || etichetta(occupato.da, dati.canali)}). Sostituire il cavo?`,
+      )
+    )
+      return;
     const nome = dati.canali[`${c.dev}:${c.porta}`] || "";
     const nuovo = { id: nuovoId(), da: sel, a: c, nome };
-    salvaCavi([...dati.cavi.filter((x) => x !== occupato), nuovo], "Cavo collegato");
+    salvaCavi(
+      [...dati.cavi.filter((x) => x !== occupato), nuovo],
+      "Cavo collegato",
+    );
     setSel(null);
     setAttivo(nuovo.id);
   };
+
+  const elimina = (c: Dati["cavi"][number]) => {
+    if (!confirm(`Eliminare il cavo "${c.nome || "senza nome"}"?`)) return;
+    salvaCavi(
+      dati.cavi.filter((x) => x.id !== c.id),
+      "Cavo eliminato",
+    );
+    if (attivo === c.id) setAttivo(null);
+  };
+  const cavoSel = dati.cavi.find((c) => c.id === attivo);
 
   const mixer = DISPOSITIVI.filter((d) => d.canali);
 
@@ -56,21 +96,29 @@ export default function Collegamenti() {
           ← Scheda tecnica
         </Link>
         <h1>Collegamenti</h1>
-        <p className="muted">Schema dei cavi tra strumenti, mixer, in-ear e spie.</p>
+        <p className="muted">
+          Schema dei cavi tra strumenti, mixer, in-ear e spie.
+        </p>
       </header>
 
       <p className="hint-box small">
         {sel
           ? `Uscita scelta: ${etichetta(sel, dati.canali)}. Ora tocca un ingresso (pallino vuoto) per tirare il cavo.`
-          : "Per tirare un cavo: tocca un'uscita (pallino pieno, a destra di un riquadro), poi un ingresso (pallino a sinistra). Da un'uscita possono partire più cavi. Tocca un cavo per evidenziarlo."}
+          : "Per tirare un cavo: tocca un'uscita (pallino pieno, a destra di un riquadro), poi un ingresso (pallino a sinistra). Da un'uscita possono partire più cavi. Per cancellare un cavo: toccalo (o tocca il suo ingresso) e premi «🗑 Elimina cavo»."}
       </p>
 
       <div className="schema-tools">
-        <button className="btn sm" onClick={() => setZoom((z) => Math.max(0.35, +(z - 0.15).toFixed(2)))}>
+        <button
+          className="btn sm"
+          onClick={() => setZoom((z) => Math.max(0.35, +(z - 0.15).toFixed(2)))}
+        >
           −
         </button>
         <span className="small muted">Zoom {Math.round(zoom * 100)}%</span>
-        <button className="btn sm" onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))}>
+        <button
+          className="btn sm"
+          onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))}
+        >
           +
         </button>
         {sel && (
@@ -80,9 +128,33 @@ export default function Collegamenti() {
         )}
       </div>
 
+      {cavoSel && (
+        <div className="cavo-sel">
+          <div className="grow">
+            <strong>{cavoSel.nome || "Cavo senza nome"}</strong>
+            <p className="small muted">
+              {etichetta(cavoSel.da, dati.canali)} →{" "}
+              {etichetta(cavoSel.a, dati.canali)}
+            </p>
+          </div>
+          <button className="btn sm danger" onClick={() => elimina(cavoSel)}>
+            🗑 Elimina cavo
+          </button>
+          <button className="btn sm" onClick={() => setAttivo(null)}>
+            Chiudi
+          </button>
+        </div>
+      )}
+
       <div className="schema-wrap" data-noswipe>
         <div style={{ zoom } as React.CSSProperties}>
-          <SchemaCollegamenti dati={dati} selezione={sel} cavoAttivo={attivo} onPorta={tocca} onCavo={(id) => setAttivo(attivo === id ? null : id)} />
+          <SchemaCollegamenti
+            dati={dati}
+            selezione={sel}
+            cavoAttivo={attivo}
+            onPorta={tocca}
+            onCavo={(id) => setAttivo(attivo === id ? null : id)}
+          />
         </div>
       </div>
 
@@ -90,11 +162,22 @@ export default function Collegamenti() {
         <h3>Cavi ({dati.cavi.length})</h3>
         <ul className="cavi-list">
           {dati.cavi.map((c) => (
-            <li key={c.id} className={attivo === c.id ? "on" : ""} onClick={() => setAttivo(c.id)}>
+            <li
+              key={c.id}
+              className={attivo === c.id ? "on" : ""}
+              onClick={() => setAttivo(c.id)}
+            >
               <SyncedField
                 value={c.nome}
                 placeholder="Nome del cavo"
-                onSave={(v) => salvaCavi(dati.cavi.map((x) => (x.id === c.id ? { ...x, nome: v } : x)), "Cavo rinominato")}
+                onSave={(v) =>
+                  salvaCavi(
+                    dati.cavi.map((x) =>
+                      x.id === c.id ? { ...x, nome: v } : x,
+                    ),
+                    "Cavo rinominato",
+                  )
+                }
               />
               <p className="small muted">
                 {etichetta(c.da, dati.canali)} → {etichetta(c.a, dati.canali)}
@@ -103,10 +186,10 @@ export default function Collegamenti() {
                 className="link-btn small danger"
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (confirm(`Eliminare il cavo "${c.nome || "senza nome"}"?`)) salvaCavi(dati.cavi.filter((x) => x.id !== c.id), "Cavo eliminato");
+                  elimina(c);
                 }}
               >
-                Elimina
+                🗑 Elimina
               </button>
             </li>
           ))}
@@ -135,7 +218,15 @@ export default function Collegamenti() {
       <button
         className="link-btn small"
         onClick={() => {
-          if (confirm("Tornare ai collegamenti di base? I cavi e i nomi attuali verranno sostituiti.")) save(salvaCollegamenti(predefiniti()), "Collegamenti di base ripristinati");
+          if (
+            confirm(
+              "Tornare ai collegamenti di base? I cavi e i nomi attuali verranno sostituiti.",
+            )
+          )
+            save(
+              salvaCollegamenti(predefiniti()),
+              "Collegamenti di base ripristinati",
+            );
         }}
       >
         ↺ Ripristina collegamenti di base

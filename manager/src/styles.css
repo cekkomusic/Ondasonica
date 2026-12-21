@@ -715,3 +715,9 @@ input[type="date"].input { color-scheme: dark; }
 .foglio-schema { width: 100%; height: auto; display: block; margin-top: 6px; border: 1px solid #ddd; }
 .foglio-schema svg { width: 100% !important; height: auto !important; }
 .foglio-cavi td { font-size: 11.5px; padding: 3px 8px; }
+
+/* barra del cavo selezionato nello schema collegamenti */
+.cavo-sel { position: sticky; top: 8px; z-index: 5; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--card-solid); border: 1px solid #0f9fb5; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.cavo-sel .grow { flex: 1; min-width: 160px; }
+.cavo-sel p { margin: 2px 0 0; }
+.cavo-sel .btn.danger { color: var(--s-no); border-color: rgba(255, 92, 122, 0.5); }
