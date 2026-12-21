@@ -264,6 +264,9 @@ body.locked { overflow: hidden; }
   .mcta { display: flex; position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 45; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); opacity: 0; transform: translateY(24px); pointer-events: none; transition: opacity .35s, transform .35s; }
   .mcta.show { opacity: 1; transform: none; pointer-events: auto; }
   .menu-open .mcta { opacity: 0; pointer-events: none; }
+  .contacts h2 { font-size: 6.4vw; max-width: none; }
+  .card { padding: 22px 18px; }
+  .clink { font-size: min(4.1vw, 18px); white-space: nowrap; overflow-wrap: normal; }
   .footer { padding-bottom: 96px; flex-direction: column; align-items: flex-start; gap: 8px; }
   .footer a { font-size: 16px; color: var(--fg); overflow-wrap: anywhere; }
 }
