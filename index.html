@@ -249,12 +249,21 @@ body.locked { overflow: hidden; }
   .lb-btn { width: 44px; height: 44px; }
   .hero-logo { width: min(440px, 86vw); }
 }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
-  .marquee-track { animation: none; }
-  .js .rv { opacity: 1; transform: none; }
-  .bio-text .w { opacity: 1; }
+
+.mcta { display: none; }
+@media (max-width: 860px) {
+  .menu-open .nav-links { background: #0b0a10; }
+  .nav-links a:not(.btn) { padding: 10px 24px; font-family: var(--font-display); font-weight: 800; font-size: 30px; letter-spacing: .06em; }
+  .hero-line { font-size: 19px; line-height: 1.4; max-width: 24ch; text-shadow: 0 2px 18px rgba(0,0,0,.7); }
+  .hero-cta { flex-direction: column; align-items: stretch; width: min(100%, 340px); }
+  .hero-cta .btn { width: 100%; padding: 16px 20px; }
+  .hero-cta .btn + .btn { padding: 14px 20px; }
+  .marquee-track span { font-size: 28px; }
+  .marquee-track { animation-duration: 24s; }
+  .mcta { display: flex; position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 45; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); opacity: 0; transform: translateY(24px); pointer-events: none; transition: opacity .35s, transform .35s; }
+  .mcta.show { opacity: 1; transform: none; pointer-events: auto; }
+  .menu-open .mcta { opacity: 0; pointer-events: none; }
+  .footer { padding-bottom: 96px; }
 }
 </style>
 </head>
@@ -273,6 +282,8 @@ body.locked { overflow: hidden; }
   </nav>
 </header>
 
+<a class="btn btn-primary mcta" id="mcta" href="#contatti">Organizza un evento con noi</a>
+
 <main id="top">
   <section class="hero">
     <div class="hero-slides" id="heroSlides">
@@ -283,7 +294,7 @@ body.locked { overflow: hidden; }
     </div>
     <div class="beams" aria-hidden="true"></div>
     <img class="hero-logo" src="assets/img/logo.png" alt="Ondasonica, Subsonica Tribute Band" width="1024" height="876" fetchpriority="high">
-    <p class="hero-line">L'energia di Subsonica, dal vivo sul tuo palco.</p>
+    <p class="hero-line">L'energia dei Subsonica, dal vivo sul tuo palco.</p>
     <div class="hero-cta">
       <a href="#contatti" class="btn btn-primary">Organizza un evento con noi</a>
       <a href="#video" class="btn btn-ghost">Guarda i video</a>
@@ -419,7 +430,7 @@ body.locked { overflow: hidden; }
 (function () {
   var d = document, root = d.documentElement;
   root.classList.add('js');
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = false;
   function $(s, c) { return (c || d).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); }
 
@@ -428,6 +439,7 @@ body.locked { overflow: hidden; }
   function onScroll() {
     var y = window.scrollY || 0, h = d.documentElement.scrollHeight - innerHeight;
     nav.classList.toggle('solid', y > 80);
+    var mc = $('#mcta'); if (mc) { var cr = contacts ? contacts.getBoundingClientRect() : null; mc.classList.toggle('show', y > innerHeight * .8 && !(cr && cr.top < innerHeight * .6)); }
     prog.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h) : 0) + ')';
     if (!reduce && cbg && contacts) {
       var r = contacts.getBoundingClientRect();
